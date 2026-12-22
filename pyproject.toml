@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "incident-runbook-triage-rag"
+version = "0.1.0"
+description = "A modular incident and runbook triage RAG backend."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+    "pydantic-settings",
+    "python-dotenv",
+    "python-multipart",
+    "langchain-core",
+    "langchain-text-splitters",
+    "langchain-google-genai",
+    "langchain-qdrant",
+    "qdrant-client",
+    "fastembed",
+]
+
+[dependency-groups]
+dev = [
+    "deepeval",
+    "pytest",
+    "ruff",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
