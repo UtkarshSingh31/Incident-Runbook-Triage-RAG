@@ -61,6 +61,13 @@ class QdrantRepository:
         )
         return self._vector_store
 
+    def close(self) -> None:
+        """Close the underlying Qdrant client cleanly."""
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+            self._vector_store = None
+
     def add_documents(self, documents: list[Document]) -> None:
         """Embed and store document chunks."""
         if documents:
