@@ -28,7 +28,11 @@ def main() -> None:
             markdown = path.read_text(encoding="utf-8")
             documents.extend(split_markdown(markdown, doc_type, path.name))
 
-    get_qdrant_repository().add_documents(documents)
+    repo = get_qdrant_repository()
+    try:
+        repo.add_documents(documents)
+    finally:
+        repo.close()
     logger.info("Indexed %d chunks from the sample Markdown corpus.", len(documents))
 
 
