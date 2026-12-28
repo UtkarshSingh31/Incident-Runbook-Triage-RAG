@@ -3,10 +3,11 @@
 from langchain_core.documents import Document
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 
+from app.schemas.ingest import ChunkMetadata
+
 HEADERS_TO_SPLIT_ON = [
-    ("#", "Header 1"),
-    ("##", "Header 2"),
-    ("###", "Header 3"),
+    ("#" * level, f"Header {level}")
+    for level in range(1, 7)
 ]
 
 
@@ -20,21 +21,26 @@ def split_markdown(content: str, doc_type: str, file_name: str) -> list[Document
     documents: list[Document] = []
 
     for section in sections:
-        section_title = (
-            section.metadata.get("Header 3")
-            or section.metadata.get("Header 2")
-            or section.metadata.get("Header 1")
-            or "General"
+        section_title = next(
+            (
+                section.metadata[f"Header {level}"]
+                for level in range(6, 0, -1)
+                if section.metadata.get(f"Header {level}")
+            ),
+            "General",
+        )
+        metadata = ChunkMetadata.model_validate(
+            {
+                **section.metadata,
+                "doc_type": doc_type,
+                "file_name": file_name,
+                "section_title": section_title,
+            }
         )
         documents.append(
             Document(
                 page_content=section.page_content,
-                metadata={
-                    **section.metadata,
-                    "doc_type": doc_type,
-                    "file_name": file_name,
-                    "section_title": section_title,
-                },
+                metadata=metadata.model_dump(by_alias=True, exclude_none=True),
             )
         )
     return documents
